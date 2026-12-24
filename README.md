@@ -69,3 +69,22 @@ type Context interface {
 }
 ```
 
+# Membuat Context
+## Membuat Context
+
+- Karena Context adalah sebuah interface, untuk membuat context kita butuh sebuah struct yang sesuai dengan kontrak interface Context
+- Namun kita tidak perlu membuatnya secara manual
+- Di Golang package context terdapat function yang bisa kita gunakan untuk membuat Context
+
+
+## Function Membuat Context
+| Function | Keterangan |
+|---|---|
+| `context.Background()` | Membuat context kosong. Tidak pernah dibatalkan, tidak pernah timeout, dan tidak memiliki value apa pun. Biasanya digunakan di main function, test, atau sebagai awal proses request. |
+| `context.TODO()` | Membuat context kosong seperti `Background()`, tetapi biasanya digunakan ketika belum jelas context apa yang ingin digunakan. |
+
+
+contoh di file :
+- [tests\context_test.go](tests\context_test.go)
+
+---
