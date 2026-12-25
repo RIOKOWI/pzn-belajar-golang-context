@@ -161,6 +161,7 @@ func TestCancel(t *testing.T) {
 // ok      pzn-belajar-golang-context/tests        2.846s
 
 
+// CONTEXT TIMEOUT
 func TestTimeOut(t *testing.T) {
 	fmt.Println("B Total Goroutine", runtime.NumGoroutine()) // jumlah go routine before
 	parent := context.Background() // membuat object parent context
@@ -189,3 +190,34 @@ func TestTimeOut(t *testing.T) {
 // --- PASS: TestTimeOut (5.00s)
 // PASS
 // ok      pzn-belajar-golang-context/tests        5.891s
+
+
+// CONTEXT DEADLINE
+func TestDeadline(t *testing.T) {
+	fmt.Println("B Total Goroutine", runtime.NumGoroutine()) // jumlah go routine before
+	parent := context.Background() // membuat object parent context
+	ctx, cancel := context.WithDeadline(parent, time.Now().Add(5 * time.Second)) // membuat variabel untuk kirim sinyal cancel dari child ke parent, dengan deadline waktu saat ini + 5 detik lagi
+
+	defer cancel() // kirim sinyal cancel setelah waktu timeout/semua func di jalankan
+
+	destination := CreateCounter(ctx) // menerima dan meneruskan sinyal cancel ke function untuk hentikan perulangan
+	for n := range destination { // iterasi jumlah chennel yang ada
+		fmt.Println("Counter ", n) // tampilkan jumlah value nya
+	}
+
+	fmt.Println("A Total Goroutine", runtime.NumGoroutine()) // jumlah go routine after
+}
+
+// Running tool: C:\Program Files\Go\bin\go.exe test -test.fullpath=true -timeout 30s -run ^TestDeadline$ pzn-belajar-golang-context/tests
+
+// === RUN   TestDeadline
+// B Total Goroutine 2
+// Counter  1
+// Counter  2
+// Counter  3
+// Counter  4
+// Counter  5
+// A Total Goroutine 2
+// --- PASS: TestDeadline (5.00s)
+// PASS
+// ok      pzn-belajar-golang-context/tests        6.187s
