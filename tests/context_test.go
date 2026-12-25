@@ -89,6 +89,7 @@ func CreateCounter(ctx context.Context) chan int { // membuat func dengan param 
 			default: // jika gak nerima sinyal cancel
 				destination <- counter // lanjutkan terus isi value dan increment data ke channel
 				counter++
+				time.Sleep(1 * time.Second) // simulasi slow
 			}
 		}
 	}()
@@ -97,7 +98,7 @@ func CreateCounter(ctx context.Context) chan int { // membuat func dengan param 
 }
 
 
-func TestCounterCancel(t *testing.T) {
+func TestCancel(t *testing.T) {
 	fmt.Println("B Total Goroutine", runtime.NumGoroutine()) // jumlah go routine before
 	parent := context.Background() // membuat object parent context
 	ctx, cancel := context.WithCancel(parent) // membuat variabel untuk kirim sinyal cancel dari child ke parent
@@ -158,3 +159,33 @@ func TestCounterCancel(t *testing.T) {
 // --- PASS: TestCounterCancel (2.00s)
 // PASS
 // ok      pzn-belajar-golang-context/tests        2.846s
+
+
+func TestTimeOut(t *testing.T) {
+	fmt.Println("B Total Goroutine", runtime.NumGoroutine()) // jumlah go routine before
+	parent := context.Background() // membuat object parent context
+	ctx, cancel := context.WithTimeout(parent, 5 * time.Second) // membuat variabel untuk kirim sinyal cancel dari child ke parent, dengan set waktu timeout yang sudah di tentukan
+
+	defer cancel() // kirim sinyal cancel setelah waktu timeout/semua func di jalankan
+
+	destination := CreateCounter(ctx) // menerima dan meneruskan sinyal cancel ke function untuk hentikan perulangan
+	for n := range destination { // iterasi jumlah chennel yang ada
+		fmt.Println("Counter ", n) // tampilkan jumlah value nya
+	}
+
+	fmt.Println("A Total Goroutine", runtime.NumGoroutine()) // jumlah go routine after
+}
+
+// Running tool: C:\Program Files\Go\bin\go.exe test -test.fullpath=true -timeout 30s -run ^TestTimeOut$ pzn-belajar-golang-context/tests
+
+// === RUN   TestTimeOut
+// B Total Goroutine 2
+// Counter  1
+// Counter  2
+// Counter  3
+// Counter  4
+// Counter  5
+// A Total Goroutine 2
+// --- PASS: TestTimeOut (5.00s)
+// PASS
+// ok      pzn-belajar-golang-context/tests        5.891s
